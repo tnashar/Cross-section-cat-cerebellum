@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Feline Cerebellum - Panleukopenia Pathophysiology</title>
+    <style>
+        :root {
+            --primary: #00ffcc;
+            --danger: #ff4d4d;
+            --bg: #121212;
+            --panel: #1e1e1e;
+        }
+        body { font-family: 'Segoe UI', sans-serif; background-color: var(--bg); color: white; display: flex; flex-direction: column; align-items: center; padding: 20px; }
+        
+        .upload-section { margin-bottom: 20px; padding: 15px; border: 2px dashed #444; border-radius: 8px; text-align: center; }
+        
+        .container { 
+            position: relative; 
+            max-width: 800px; 
+            width: 100%; 
+            display: none; /* Hidden until image is uploaded */
+            border-radius: 50%;
+            overflow: hidden;
+            box-shadow: 0 0 50px rgba(0,0,0,0.8);
+            border: 4px solid #333;
+        }
+
+        #display-img { width: 100%; display: block; border-radius: 50%; }
+
+        /* Hotspot Styling */
+        .hotspot {
+            position: absolute;
+            width: 24px;
+            height: 24px;
+            background: rgba(0, 255, 204, 0.2);
+            border: 2px solid var(--primary);
+            border-radius: 50%;
+            cursor: pointer;
+            transform: translate(-50%, -50%);
+            transition: 0.3s;
+            z-index: 10;
+        }
+        .hotspot:hover { background: var(--primary); scale: 1.4; box-shadow: 0 0 20px var(--primary); }
+        .hotspot::after { content: attr(data-label); position: absolute; top: -25px; left: 50%; transform: translateX(-50%); font-size: 10px; white-space: nowrap; background: rgba(0,0,0,0.7); padding: 2px 5px; border-radius: 4px; pointer-events: none; opacity: 0; transition: 0.3s; }
+        .hotspot:hover::after { opacity: 1; }
+
+        /* Information Panel */
+        #info-panel {
+            margin-top: 25px;
+            width: 100%;
+            max-width: 800px;
+            background: var(--panel);
+            padding: 25px;
+            border-radius: 12px;
+            border-left: 6px solid var(--primary);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+            line-height: 1.6;
+        }
+        h2 { color: var(--primary); margin-top: 0; border-bottom: 1px solid #444; padding-bottom: 10px; }
+        .fpv-impact { background: rgba(255, 77, 77, 0.1); border: 1px solid var(--danger); padding: 10px; border-radius: 6px; margin-top: 15px; }
+        .fpv-impact strong { color: var(--danger); }
+        .label-tag { font-size: 0.8em; text-transform: uppercase; letter-spacing: 1px; color: #888; }
+    </style>
+</head>
+<body>
+
+    <h1>Interactive Feline Cerebellum (Ag Stain)</h1>
+    <p>Pathological analysis of Feline Panleukopenia Virus (FPV) damage.</p>
+
+    <div class="upload-section" id="drop-zone">
+        <p>1. Please select the <strong>cerebellum image</strong> from your computer:</p>
+        <input type="file" id="imageInput" accept="image/*">
+    </div>
+
+    <div class="container" id="main-container">
+        <img id="display-img" src="" alt="Cerebellum Histology">
+        
+        <!-- Hotspots mapped to the original image coordinates -->
+        <div class="hotspot" style="top: 10%; left: 70%;" data-label="Molecular Layer" onclick="updateInfo('mol')"></div>
+        <div class="hotspot" style="top: 13%; left: 15%;" data-label="Granular Layer" onclick="updateInfo('gran_lay')"></div>
+        <div class="hotspot" style="top: 25%; left: 5%;" data-label="White Matter" onclick="updateInfo('wm')"></div>
+        <div class="hotspot" style="top: 52%; left: 44%;" data-label="Purkinje Cell" onclick="updateInfo('purk')"></div>
+        <div class="hotspot" style="top: 62%; left: 33%;" data-label="Granule Cells" onclick="updateInfo('gran_cell')"></div>
+        <div class="hotspot" style="top: 10%; left: 50%;" data-label="Basket Cells" onclick="updateInfo('basket')"></div>
+        <div class="hotspot" style="top: 25%; left: 50%;" data-label="Basket Axons" onclick="updateInfo('basket_ax')"></div>
+        <div class="hotspot" style="top: 32%; left: 75%;" data-label="Outer Stellate Cells" onclick="updateInfo('stellate')"></div>
+        <div class="hotspot" style="top: 50%; left: 63%;" data-label="Purkinje Dendrites" onclick="updateInfo('dendrite')"></div>
+        <div class="hotspot" style="top: 55%; left: 90%;" data-label="Pia Mater" onclick="updateInfo('pia')"></div>
+    </div>
+
+    <div id="info-panel">
+        <div class="label-tag">Status</div>
+        <h2 id="title">Waiting for Image...</h2>
+        <div id="desc">Please upload the image above to begin the interactive histology session.</div>
+    </div>
+
+    <script>
+        // Handle Image Upload
+        const imageInput = document.getElementById('imageInput');
+        const displayImg = document.getElementById('display-img');
+        const mainContainer = document.getElementById('main-container');
+
+        imageInput.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    displayImg.src = event.target.result;
+                    mainContainer.style.display = 'block';
+                    document.getElementById('title').innerText = "Image Loaded";
+                    document.getElementById('desc').innerText = "Click the pulsing green hotspots on the image to view pathological data.";
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        const data = {
+            mol: {
+                title: "Molecular Layer",
+                func: "The outer synaptic zone where Purkinje dendrites receive input from parallel fibers.",
+                fpv: "In FPV-infected kittens, this layer is <strong>significantly thinned</strong>. The lack of granule cells (which normally send axons here) and the stunting of Purkinje dendrites leaves this area sparsely populated and atrophied."
+            },
+            gran_lay: {
+                title: "Granular Layer",
+                func: "A dense layer of tiny neurons (granule cells) that process sensory-motor input.",
+                fpv: "This is the <strong>primary target</strong>. FPV destroys the mitotic cells in the External Germinal Layer (EGL). Without these precursors, the internal granular layer fails to develop, resulting in 'Hypogranular' cerebellar hypoplasia."
+            },
+            wm: {
+                title: "White Matter",
+                func: "The myelinated axons forming the 'Arbor Vitae' that carry signals to and from the cortex.",
+                fpv: "Often appears <strong>reduced or poorly myelinated</strong>. Since the overlying cortex is destroyed, the white matter tracts 'shrink' due to a lack of functional connections (Wallerian-like degeneration)."
+            },
+            purk: {
+                title: "Purkinje Cell",
+                func: "The sole output neurons of the cerebellum. They are large, pear-shaped inhibitory cells.",
+                fpv: "FPV leads to <strong>massive loss or displacement (ectopia)</strong> of these cells. Although post-mitotic, they die because the virus disrupts their support network. Survivors are often 'scattered' rather than in a neat single row."
+            },
+            gran_cell: {
+                title: "Granule Cells",
+                func: "The most numerous neurons, relaying data to Purkinje cells via parallel fibers.",
+                fpv: "These are nearly <strong>abolished</strong> in severe cases. The virus kills them while they are still dividing. This loss is why infected cats lose the ability to 'smooth out' their movements, causing tremors."
+            },
+            basket: {
+                title: "Deep Stellate Cells (Basket Cells)",
+                func: "Inhibitory interneurons that regulate Purkinje cell firing by wrapping around their base.",
+                fpv: "Their development is disrupted alongside the granule cells. The loss of these 'regulatory' cells contributes to <strong>intention tremors</strong>; without these inhibitory 'brakes,' Purkinje cells fire erratically."
+            },
+            basket_ax: {
+                title: "Axons of Basket Cells",
+                func: "The fibers that form the actual 'basket' synapse on the Purkinje cell body.",
+                fpv: "These become <strong>disorganized and fragmented</strong>. In silver stains of hypoplastic brains, these axons often appear gnarled or fail to reach their target Purkinje cells."
+            },
+            stellate: {
+                title: "Outer Stellate Cells",
+                func: "Interneurons in the molecular layer that provide fine-tuned inhibition to dendrites.",
+                fpv: "Reduced in number due to the overall thinning of the molecular layer. This loss further degrades the <strong>precision and timing</strong> of motor coordination."
+            },
+            dendrite: {
+                title: "Purkinje Dendrites",
+                func: "The massive, branched tree that collects signals. In Ag stain, they appear dark and leaf-like.",
+                fpv: "These are <strong>stunted and gnarled</strong>. Without the 'growth signals' from billions of granule cells, the Purkinje trees never fully 'bloom,' leaving the brain with a permanent 'wiring' deficit."
+            },
+            pia: {
+                title: "Pia Mater",
+                func: "The delicate vascular membrane covering the brain.",
+                fpv: "During the acute phase of Panleukopenia, cats may experience <strong>mild meningitis</strong>. While the virus targets neurons, inflammation of the pia can cause secondary damage to the underlying developing cortex."
+            }
+        };
+
+        function updateInfo(key) {
+            const item = data[key];
+            document.getElementById('title').innerText = item.title;
+            document.getElementById('desc').innerHTML = `
+                <p><strong>Normal Function:</strong> ${item.func}</p>
+                <div class="fpv-impact">
+                    <strong>Importance in Feline Panleukopenia (FPV):</strong><br>
+                    ${item.fpv}
+                </div>
+            `;
+        }
+    </script>
+</body>
+</html>
